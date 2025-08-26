@@ -1,0 +1,16 @@
+port: 8080
+env: "example"
+metrics: true
+postgresDB:
+  dsn: "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
+  maxOpenCons: 1
+  maxIdleCons: 1
+  maxIdleTime: "1m"
+redis:
+  dsn: "redis://:redis@redis:6379/0"
+limiter:
+  rps: 1
+  burst: 1
+  enabled: true
+cors:
+  trustedOrigins: []

@@ -1,0 +1,10 @@
+1. Перенести скрипты на серве.
+    scp -r ./remote/setup username@address:~
+2. Запустить.
+    ssh -t username@address "sudo bash /home/username/setup/[num_script].sh"
+
+На линуксе:
+1. Перенос
+    rsync -rP --delete ./remote/setup username@address:~
+2. Запуск
+    ssh -t username@address "sudo bash /home/username/setup/[num_script].sh"

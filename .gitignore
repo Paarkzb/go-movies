@@ -1,0 +1,12 @@
+**/.env
+
+/backend/*/configs/production_config.yaml
+/backend/*/configs/test_config.yaml
+/backend/*/configs/development_config.yaml
+
+**/bin/
+.idea/
+
+hey_body.txt
+rest-api.http
+

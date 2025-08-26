@@ -1,0 +1,133 @@
+services:
+  envoy:
+    image: envoyproxy/envoy:v1.31.3
+    container_name: movies-envoy
+    networks:
+      - movies-net
+    ports:
+      - "9901:9901"
+      - "10000:10000"
+    volumes:
+      - ./backend/envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    restart: unless-stopped
+  auth:
+    build: ./backend/auth
+    container_name: movies-auth
+    hostname: movies-auth
+    networks:
+      - movies-net
+    ports:
+      - "3001:3001"
+      - "8000:8000"
+    restart: unless-stopped
+    depends_on:
+      - postgres-auth
+  postgres-auth:
+    image: postgres:17.2-alpine
+    container_name: movies-postgres-auth
+    hostname: movies-postgres-auth
+    environment:
+      POSTGRES_USER: ${POSTGRES_AUTH_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_AUTH_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_AUTH_DBNAME}
+      PGPORT: 5433
+    volumes:
+      - movies-auth-postgres-data:/var/lib/postgresql/data
+      - ./backend/auth/migrations:/docker-entrypoint-initdb.d
+    ports:
+      - "5801:5433"
+    networks:
+      - movies-net
+    restart: unless-stopped
+  api:
+    build: ./backend/api
+    container_name: movies-api
+    hostname: movies-api
+    networks:
+      - movies-net
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+    depends_on:
+      - postgres-api
+  postgres-api:
+    image: postgres:17.2-alpine
+    container_name: movies-postgres-api
+    hostname: movies-postgres-api
+    environment:
+      POSTGRES_USER: ${POSTGRES_API_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_API_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_API_DBNAME}
+    volumes:
+      - movies-api-postgres-data:/var/lib/postgresql/data
+      - ./backend/api/migrations:/docker-entrypoint-initdb.d
+    ports:
+      - "5800:5432"
+    networks:
+      - movies-net
+    restart: unless-stopped
+  notification:
+    build: ./backend/notification
+    container_name: movies-notification
+    hostname: movies-notification
+    networks:
+      - movies-net
+    ports:
+      - "8002:8002"
+    restart: unless-stopped
+  kafka:
+    image: apache/kafka-native:3.9.1
+    container_name: movies-kafka
+    hostname: kafka
+    ports:
+      - "9800:9092"
+    environment:
+      KAFKA_LISTENERS: CONTROLLER://localhost:9091,HOST://0.0.0.0:9092,DOCKER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: HOST://localhost:9092,DOCKER://kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,DOCKER:PLAINTEXT,HOST:PLAINTEXT
+
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9091
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: DOCKER
+
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    restart: unless-stopped
+    networks:
+      - movies-net
+  kafka-ui:
+    image: kafbat/kafka-ui:main
+    ports:
+      - "8800:8080"
+    environment:
+      DYNAMIC_CONFIG_ENABLED: "true"
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9093
+    depends_on:
+      - kafka
+    restart: unless-stopped
+    networks:
+      - movies-net
+  redis:
+    image: redis:8.2-alpine
+    container_name: movies-redis
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    ports:
+      - "6800:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - movies-net
+
+networks:
+  movies-net:
+    driver: bridge
+
+volumes:
+  movies-api-postgres-data:
+  movies-auth-postgres-data:
+  redis_data:

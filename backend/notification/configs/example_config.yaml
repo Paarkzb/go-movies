@@ -1,0 +1,16 @@
+env: "example"
+metrics: true
+postgresDB:
+  dsn: "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
+  maxOpenCons: 1
+  maxIdleCons: 1
+  maxIdleTime: "1m"
+smtp:
+  host: "host"
+  port: 25
+  username: "username"
+  password: "password"
+  sender: "sender"
+kafka:
+  brokers: ["kafka:9092"]
+  groupID: "groupID"

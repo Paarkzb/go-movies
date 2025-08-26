@@ -1,0 +1,1 @@
+INSERT INTO movies (title, year, runtime, genres) VALUES ('title', 2025, 125, '{movies, film}');

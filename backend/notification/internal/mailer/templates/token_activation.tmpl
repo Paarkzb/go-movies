@@ -1,0 +1,38 @@
+{{define "subject"}}Activate your Movies account!{{end}}
+
+{{define "plainBody"}}
+Hi,
+
+Please send a request to the `PUT /v1/users/activated` endpoint with the following JSON body to activate your account:
+
+{"token": "{{.Token}}"}
+
+Please note that this is a one-time use token and it will expire in 3 days.
+
+Thanks,
+
+The Movies Team
+{{end}}
+
+{{define "htmlBody"}}
+<!doctype html>
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+</head>
+
+<body>
+    <p>Hi,</p>
+    <p>Please send a request to the `PUT /v1/users/activated` endpoint with the following JSON body to activate your account:</p>
+    <pre><code>
+    {"token": "{{.Token}}"}
+    </code></pre>
+    <p>Please note that this is a one-time use token and it will expire in 3 days.</p>
+    <p>Thanks,</p>
+    <p>The Movies Team</p>
+</body>
+
+</html>
+{{end}}
