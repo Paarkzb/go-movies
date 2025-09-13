@@ -5,20 +5,21 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"github.com/golang-migrate/migrate/v4"
-	"github.com/golang-migrate/migrate/v4/database/postgres"
 	"io"
 	"log/slog"
-	"movies-api.paarkz/internal/config"
-	repositoryPostgres "movies-api.paarkz/internal/repository/postgres"
-	"movies-api.paarkz/internal/services"
-	mockPostgres "movies-api.paarkz/tests/mocks/postgres"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"os"
 	"testing"
 	"time"
+
+	"github.com/golang-migrate/migrate/v4"
+	"github.com/golang-migrate/migrate/v4/database/postgres"
+	"movies-api.paarkz/internal/config"
+	repositoryPostgres "movies-api.paarkz/internal/repository/postgres"
+	"movies-api.paarkz/internal/services"
+	mockPostgres "movies-api.paarkz/tests/mocks/postgres"
 
 	_ "github.com/golang-migrate/migrate/v4/source/file"
 )
@@ -32,7 +33,7 @@ func newMockTestHandler(t *testing.T, limitEnabled bool) *Handler {
 	service := &services.Services{
 		MoviesService: services.NewMovieService(log, mockPostgres.MoviePostgres{}),
 	}
-	handler := NewHandler(log, cfg, service, nil)
+	handler := NewHandler(log, cfg, service, nil, nil)
 
 	return handler
 }
@@ -49,7 +50,7 @@ func newTestHandler(t *testing.T, limitEnabled bool) *Handler {
 	service := &services.Services{
 		MoviesService: services.NewMovieService(log, repositoryPostgres.NewMoviePostgres(db)),
 	}
-	handler := NewHandler(log, cfg, service, nil)
+	handler := NewHandler(log, cfg, service, nil, nil)
 
 	return handler
 }

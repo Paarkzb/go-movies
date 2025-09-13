@@ -4,6 +4,8 @@ import (
 	"expvar"
 	"flag"
 	"fmt"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 	"log/slog"
 	"movies-api.paarkz/internal/application"
 	"movies-api.paarkz/internal/config"
@@ -71,7 +73,10 @@ func main() {
 	service := &services.Services{
 		MoviesService: services.NewMovieService(logger, postgres.NewMoviePostgres(db), redis.NewMovieRedis(redisClient)),
 	}
-	app := application.New(cfg, logger, service)
+
+	grpcS3ServerConn, err := grpc.NewClient(cfg.GRPCS3ServerAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+
+	app := application.New(cfg, logger, service, grpcS3ServerConn)
 
 	if err := app.Serve(); err != nil {
 		logger.Error(err.Error())

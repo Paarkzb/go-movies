@@ -1,14 +1,18 @@
 package http
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"net/http"
+	"strconv"
+	"time"
+
 	"movies-api.paarkz/internal/domain/models"
 	"movies-api.paarkz/internal/filters"
 	"movies-api.paarkz/internal/repository"
 	"movies-api.paarkz/internal/validator"
-	"net/http"
-	"strconv"
+	s3client_pb "movies-api.paarkz/protos/gen/s3client/protos"
 )
 
 func (h *Handler) createMovieHandler(w http.ResponseWriter, r *http.Request) {
@@ -73,7 +77,16 @@ func (h *Handler) showMovieHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = h.writeJSON(w, http.StatusOK, envelope{"movie": movie}, nil)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+
+	resp, err := h.GRPCS3Client.GetMovieFiles(ctx, &s3client_pb.GetMovieFilesRequest{Id: int64(movie.ID)})
+	if err != nil {
+		h.serverErrorResponse(w, r, err)
+		return
+	}
+
+	err = h.writeJSON(w, http.StatusOK, envelope{"movie": movie, "files": resp.Files}, nil)
 	if err != nil {
 		h.serverErrorResponse(w, r, err)
 	}
@@ -209,7 +222,21 @@ func (h *Handler) listMoviesHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = h.writeJSON(w, http.StatusOK, envelope{"metadata": metadata, "movies": movies}, nil)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+
+	ids := make([]int64, 0, len(movies))
+	for _, movie := range movies {
+		ids = append(ids, int64(movie.ID))
+	}
+
+	resp, err := h.GRPCS3Client.GetMultipleMovieFiles(ctx, &s3client_pb.GetMultipleMovieFilesRequest{Id: ids})
+	if err != nil {
+		h.serverErrorResponse(w, r, err)
+		return
+	}
+
+	err = h.writeJSON(w, http.StatusOK, envelope{"metadata": metadata, "movies": movies, "files": resp}, nil)
 	if err != nil {
 		h.serverErrorResponse(w, r, err)
 	}

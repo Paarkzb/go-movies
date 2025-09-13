@@ -59,6 +59,33 @@ static_resources:
                               context_extensions:
                                 x-forwarded-host: original-host-as-context
                       - match:
+                          prefix: "/s3/"
+                          headers:
+                            - name: ":method"
+                              exact_match: "GET"
+                        route:
+                          cluster: movies-s3client
+                          prefix_rewrite: "/"
+                        typed_per_filter_config:
+                          envoy.filters.http.ext_authz:
+                            "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthzPerRoute
+                            disabled: true
+                      - match:
+                          prefix: "/s3/"
+                        route:
+                          cluster: movies-s3client
+                          prefix_rewrite: "/"
+                        request_headers_to_add:
+                          - header:
+                              key: x-custom-to-backend
+                              value: value-for-backend-from-envoy
+                        typed_per_filter_config:
+                          envoy.filters.http.ext_authz:
+                            "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthzPerRoute
+                            check_settings:
+                              context_extensions:
+                                x-forwarded-host: original-host-as-context
+                      - match:
                           prefix: "/auth/"
                         route:
                           cluster: movies-auth
@@ -120,3 +147,15 @@ static_resources:
                     socket_address:
                       address: movies-auth
                       port_value: 8000
+    - name: movies-s3client
+      type: STRICT_DNS
+      lb_policy: ROUND_ROBIN
+      load_assignment:
+        cluster_name: movies-s3client
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: movies-s3client
+                      port_value: 8003

@@ -5,11 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
+
 	"github.com/redis/go-redis/v9"
 	"movies-api.paarkz/internal/domain/models"
 	"movies-api.paarkz/internal/filters"
 	"movies-api.paarkz/internal/repository"
-	"time"
 )
 
 type MovieRedis struct {

@@ -9,11 +9,12 @@ import (
 )
 
 type Config struct {
-	Version        string
-	Port           int    `yaml:"port"`
-	Env            string `json:"env"`
-	MetricsEnabled bool   `yaml:"metrics"`
-	PostgresDB     struct {
+	Version          string
+	Port             int    `yaml:"port"`
+	Env              string `json:"env"`
+	MetricsEnabled   bool   `yaml:"metrics"`
+	GRPCS3ServerAddr string `yaml:"grpc_s3_server_addr"`
+	PostgresDB       struct {
 		DSN         string        `json:"dsn"`
 		MaxOpenCons int           `json:"maxOpenCons"`
 		MaxIdleCons int           `json:"maxIdleCons"`

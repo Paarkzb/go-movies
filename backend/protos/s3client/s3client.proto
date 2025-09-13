@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package s3client;
+
+option go_package = ".;s3client";
+
+service S3client {
+  rpc GetMovieFiles (GetMovieFilesRequest) returns (GetMovieFilesResponse) {}
+  rpc GetMultipleMovieFiles (GetMultipleMovieFilesRequest) returns (GetMultipleMovieFilesResponse) {}
+}
+
+message GetMovieFilesRequest {
+  int64 id = 1;
+}
+
+message MovieFiles {
+  int64 id = 1;
+  repeated string posters = 2;
+  repeated string backdrops = 3;
+  repeated string images = 4;
+  repeated string videos = 5;
+  repeated string trailers = 6;
+}
+
+message GetMovieFilesResponse {
+  MovieFiles files = 1;
+}
+
+message GetMultipleMovieFilesRequest {
+  repeated int64 id = 1;
+}
+
+message GetMultipleMovieFilesResponse {
+  repeated MovieFiles files = 1;
+}

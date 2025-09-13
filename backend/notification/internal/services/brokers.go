@@ -3,6 +3,8 @@ package services
 import (
 	"encoding/json"
 	"log/slog"
+	"sync"
+
 	"movies-notification.paarkz/internal/domain/models"
 	"movies-notification.paarkz/internal/mailer"
 )
@@ -11,6 +13,7 @@ type BrokerService struct {
 	log           *slog.Logger
 	mailer        *mailer.Mailer
 	processedKeys map[string]bool
+	mu            sync.RWMutex
 }
 
 func NewBrokerService(log *slog.Logger, mailer *mailer.Mailer) *BrokerService {
@@ -18,6 +21,7 @@ func NewBrokerService(log *slog.Logger, mailer *mailer.Mailer) *BrokerService {
 		log:           log,
 		mailer:        mailer,
 		processedKeys: make(map[string]bool),
+		mu:            sync.RWMutex{},
 	}
 }
 
@@ -28,9 +32,13 @@ func (s *BrokerService) HandleNotificationMessage(key string, message models.Not
 
 	log.Info("new message", "key", key, "msg", message)
 
-	if s.processedKeys[key] {
+	s.mu.RLock()
+	_, ok := s.processedKeys[key]
+	if !ok {
 		log.Warn("message already processed", "key", key)
+		return
 	}
+	s.mu.Unlock()
 
 	payloadBytes, err := json.Marshal(message.Payload)
 	if err != nil {
@@ -64,4 +72,8 @@ func (s *BrokerService) HandleNotificationMessage(key string, message models.Not
 	}
 
 	log.Info("message sent")
+
+	s.mu.Lock()
+	s.processedKeys[key] = true
+	s.mu.Unlock()
 }

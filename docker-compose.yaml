@@ -75,6 +75,37 @@ services:
     ports:
       - "8002:8002"
     restart: unless-stopped
+  postgres-s3client:
+    image: postgres:17.2-alpine
+    container_name: movies-postgres-s3client
+    hostname: movies-postgres-s3client
+    environment:
+      POSTGRES_USER: ${POSTGRES_S3CLIENT_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_S3CLIENT_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_S3CLIENT_DBNAME}
+      PGPORT: 5434
+    volumes:
+      - movies-s3client-postgres-data:/var/lib/postgresql/data
+      - ./backend/s3client/migrations:/docker-entrypoint-initdb.d
+    ports:
+      - "5802:5434"
+    networks:
+      - movies-net
+    restart: unless-stopped
+  s3client:
+    build: ./backend/s3client
+    container_name: movies-s3client
+    hostname: movies-s3client
+    networks:
+      - movies-net
+    ports:
+      - "3002:3002"
+      - "8003:8003"
+    volumes:
+      - movies-api-files:/app/movies
+    restart: unless-stopped
+    depends_on:
+      - postgres-s3client
   kafka:
     image: apache/kafka-native:3.9.1
     container_name: movies-kafka
@@ -122,12 +153,25 @@ services:
     restart: unless-stopped
     networks:
       - movies-net
-
+  localstack:
+    image: localstack/localstack:4.7.0
+    container_name: movies-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3
+      - GATEWAY_LISTEN=0.0.0.0:4566
+    volumes:
+      - ./localstack:/docker-entrypoint-initaws.d"
+    networks:
+      - movies-net
 networks:
   movies-net:
     driver: bridge
 
 volumes:
   movies-api-postgres-data:
+  movies-api-files:
   movies-auth-postgres-data:
+  movies-s3client-postgres-data:
   redis_data:

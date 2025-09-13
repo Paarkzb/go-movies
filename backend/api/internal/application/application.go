@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"google.golang.org/grpc"
 	"log/slog"
 	"movies-api.paarkz/internal/config"
 	httpHandler "movies-api.paarkz/internal/delivery/http"
@@ -20,22 +21,22 @@ type Application struct {
 	Config  *config.Config
 	Logger  *slog.Logger
 	Handler *httpHandler.Handler
-	wg      *sync.WaitGroup
+
+	wg *sync.WaitGroup
 }
 
-func New(cfg *config.Config, logger *slog.Logger, services *services.Services) *Application {
+func New(cfg *config.Config, logger *slog.Logger, services *services.Services, grpcS3ClientConn *grpc.ClientConn) *Application {
 	wg := &sync.WaitGroup{}
 
 	return &Application{
 		Config:  cfg,
 		Logger:  logger,
-		Handler: httpHandler.NewHandler(logger, cfg, services, wg),
+		Handler: httpHandler.NewHandler(logger, cfg, services, wg, grpcS3ClientConn),
 		wg:      wg,
 	}
 }
 
 func (app *Application) Serve() error {
-
 	srv := &http.Server{
 		Addr:         fmt.Sprintf(":%d", app.Config.Port),
 		Handler:      app.Handler.Routes(),

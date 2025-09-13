@@ -3,26 +3,30 @@ package http
 import (
 	"expvar"
 	"github.com/julienschmidt/httprouter"
+	"google.golang.org/grpc"
 	"log/slog"
 	"movies-api.paarkz/internal/config"
 	"movies-api.paarkz/internal/services"
+	s3client_pb "movies-api.paarkz/protos/gen/s3client/protos"
 	"net/http"
 	"sync"
 )
 
 type Handler struct {
-	log      *slog.Logger
-	config   *config.Config
-	services *services.Services
-	wg       *sync.WaitGroup
+	log          *slog.Logger
+	config       *config.Config
+	services     *services.Services
+	GRPCS3Client s3client_pb.S3ClientClient
+	wg           *sync.WaitGroup
 }
 
-func NewHandler(log *slog.Logger, config *config.Config, services *services.Services, wg *sync.WaitGroup) *Handler {
+func NewHandler(log *slog.Logger, config *config.Config, services *services.Services, wg *sync.WaitGroup, grpcS3ClientConn *grpc.ClientConn) *Handler {
 	return &Handler{
-		log:      log,
-		config:   config,
-		services: services,
-		wg:       wg,
+		log:          log,
+		config:       config,
+		services:     services,
+		GRPCS3Client: s3client_pb.NewS3ClientClient(grpcS3ClientConn),
+		wg:           wg,
 	}
 }
 

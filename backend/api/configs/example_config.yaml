@@ -1,6 +1,7 @@
 port: 8080
 env: "example"
 metrics: true
+grpc_s3_server_addr: "movies-s3client:3002"
 postgresDB:
   dsn: "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
   maxOpenCons: 1
